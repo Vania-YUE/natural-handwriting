@@ -1,22 +1,71 @@
-# 文字与证据
+# Fonts, Subsetting & Script Evidence
 
-## 找字
+## 1. Choosing Embeddable Fonts
 
-按目标语言、具体字符与风格找样本。先看作者仓库、字体厂商或 [Google Fonts 源库](https://github.com/google/fonts)。记录版本、授权原文和下载地址，区分可浏览、可嵌入、可修改和可再分发。仅在授权满足用途时嵌入字体、截取字形或复制轨迹，随交付物保留要求的声明。蒙版中心线自己绘制也要核对其底下文字的字体许可。
+Select fonts matching the target script, exact characters, and aesthetic (signature cursive, calligraphy brush, school handwriting). Prefer primary repositories (author repos, foundries, or [Google Fonts](https://github.com/google/fonts)). Record the source URL, version, and license text. Verify that the license permits embedding, subsetting, and redistribution before bundling; pass the license notice to `scripts/preview.py --license`.
 
-在目标尺寸、底色上用完整字符串同排。主要看本地字形是否合适、连接处是否断笔、笔画是否挤成一团，以及缩小后附标能否看清。必要时对比两三款，再做选择。检查字体字符映射和浏览器实际用到的字体。字符覆盖不能证明字形定位正确，须复查整词塑形。裁剪字体后重新渲染对比，保留所需替换、定位和连字表。
+### Tested SIL OFL 1.1 Starter Fonts
 
-## 查写法
+All fonts below are hosted in `github.com/google/fonts/tree/main/ofl/` under the **SIL Open Font License 1.1** and work cleanly with `preview.py`:
 
-以同语言、同地区、同书体的演示为准。优先用户提供的完整书写过程或相应教育部门的教材、逐笔动画，再看带箭头的练习册、书法师范写和注明来源的轨迹数据。静态样本能说明造型，不能独自证明时间顺序。下面是查找入口，具体任务须打开对应字例核验。
+| Script / Use Case | Recommended Fonts (OFL 1.1) | Best For |
+| :--- | :--- | :--- |
+| **English / Latin** | **Alex Brush** (`ofl/alexbrush`), **Great Vibes** (`ofl/greatvibes`), **Allura** (`ofl/allura`), **Dancing Script** (`ofl/dancingscript`), **Caveat** (`ofl/caveat`) | Flowing brush signatures (`Alex Brush`), ornate calligraphic flourishes (`Great Vibes`), sleek penmanship (`Allura`), casual handwritten notes (`Caveat`) |
+| **Chinese (Simplified / Traditional)** | **Ma Shan Zheng 马善政毛笔楷书** (`ofl/mashanzheng`), **Zhi Mang Xing 志莽行书** (`ofl/zhimangxing`), **Liu Jian Mao Cao 刘建毛草** (`ofl/liujianmaocao`), **Long Cang 龙藏体** (`ofl/longcang`) | Clear calligraphic brush signatures (`Ma Shan Zheng`), expressive running-script signatures (`Zhi Mang Xing`), wild cursive (`Liu Jian Mao Cao`), sleek brush pen (`Long Cang`) |
+| **Russian / Cyrillic** | **Great Vibes** (`ofl/greatvibes`), **Marck Script** (`ofl/marckscript`), **Caveat** (`ofl/caveat`), **Bad Script** (`ofl/badscript`), **Pacifico** (`ofl/pacifico`) | Classical Cyrillic cursive signatures (`Great Vibes`), relaxed pen handwriting (`Marck Script`, `Caveat`) |
 
-- **中文**。分清简繁与地区标准。大陆可查[《通用规范汉字笔顺规范》](https://www.moe.gov.cn/jyb_sjzl/ziliao/A19/202103/W020210318300204215237.pdf)，台湾可查[教育部笔顺学习网](https://stroke-order.learningweb.moe.edu.tw/)。如[十](https://stroke-order.learningweb.moe.edu.tw/dictView.jsp?ID=21313)，先横后竖，动画中第一笔经过交点时不应提前长出竖线。楷书核对每一笔和折钩，行草另查同书体范写，不直接把楷书路径焊在一起。
-- **俄语及其他西里尔文字**。俄语可查 [Middlebury 俄语手写教材](https://www.middlebury.edu/institute/sites/default/files/2021-01/Russian-handwriting-and-pronounciation-guide.pdf)，检索 `прописи`、`порядок написания`、`соединение букв` 加目标字母组合。核对大写起笔、连接高度、下伸回环和 й、ё 等附标。不同语言可能使用不同的本地字形。以 Слушай 为例，可先顺写主体，再回补所选字体里 ш 的下划和 й 的短弧。该顺序属于这款签名的编排，下划也取决于具体字形。
-- **拉丁文字**。用目标语言的连写练习、`cursive letter formation`、`ductus` 查同风格示范。区分连写、印刷手写、铜版体、毛笔体。逐个判断点、横划、重音符号与主笔的先后，不能一律在词尾统一补写。检查 ñ、é、İ 等实际字形，保留原拼写。
-- **日文与韩文**。日文按目标字种查 `書き順`、`筆順`、`ひらがな`，可用 [KanjiVG](https://kanjivg.tagaini.net/) 交叉核对相应轨迹。汉字当地写法和假名连绵各自核对。韩文按实际音节块查 `한글 획순`、`글자 쓰는 순서`，确认字母组合、收音及每笔方向，不把一个音节当成一笔。
-- **阿拉伯、波斯等连接书写系统**。先定语言和书体，用 `طريقة كتابة الحروف` 或当地文字检索同一词形的示范。[W3C 排版资料](https://www.w3.org/TR/alreq/) 只用于核对方向和上下文塑形。保留逻辑顺序，让排版引擎处理双向文本，再核对主体、断连、点和元音标记实际如何落笔。勿反转字符串或对整段做镜像。
-- **其他文字与混排**。先识别书写单元、合字、附标、基线和方向。在印地语等文字中尤其注意字符的编码顺序、视觉位置和运笔顺序可能各不相同。按书写段查当地教材和具体范写，不能套用从左至右的字母顺序。长段落按行或词组处理，在实际排版后重新确定各段起点。
+Render the full target string in the candidate font at target size and contrast. Check glyph coverage, local forms, letter joins, diacritic clarity, and shaping—codepoint presence alone does not guarantee clean ligatures or positioning.
 
-## 留下可复查的笔顺记录
+### Subsetting Fonts (Essential for Chinese / CJK)
 
-在工作数据中按笔或按连接组记录原文片段、语言与书体、来源链接和页码或时间点、起止方向、是否提笔、后补点画、置信范围。区分来源直接支持的顺序和自行设计的速度或花饰。资料相冲突时优先适配目标教学体系或用户示范。没有证据支持唯一顺序时清楚说明差异，避免把模型推断或字体路径当成规范。
+Full CJK fonts are often 4–12 MB; subsetting to the exact signature text shrinks them to **1–15 KB** so offline HTML proofs stay lightweight and instant to load. Keep OpenType layout features (`--layout-features=*`), and under SIL OFL 1.1 rename `name` table entries (IDs 1, 4, 6, 16) whenever a font declares a Reserved Font Name:
+
+```python
+from fontTools.subset import main as subset_main
+from fontTools.ttLib import TTFont
+
+subset_main([
+    "MaShanZheng-Regular.ttf",
+    "--text=你好",
+    "--output-file=nihao_sub.ttf",
+    "--layout-features=*",
+])
+with TTFont("nihao_sub.ttf") as f:
+    for rec in list(f["name"].names):
+        if rec.nameID in (1, 4, 16):
+            f["name"].setName("Nihao Demo", rec.nameID, rec.platformID, rec.platEncID, rec.langID)
+        elif rec.nameID == 6:
+            f["name"].setName("NihaoDemo-Regular", rec.nameID, rec.platformID, rec.platEncID, rec.langID)
+    f.flavor = "woff2"  # requires brotli; otherwise save as .ttf
+    f.save("nihao.woff2")
+```
+
+Always re-render after subsetting to verify glyphs and shaping still match the original font, and bundle the original `OFL.txt` notice.
+
+## 2. Verifying Stroke Order & Signature Craft
+
+Use live demonstrations or official references from the same language, region, and calligraphic style. Static outlines show shape, not stroke chronology.
+
+- **Chinese (`zh-Hans` / `zh-Hant`)**:
+  - Distinguish Simplified vs. Traditional and regional norms. Mainland China: [《通用规范汉字笔顺规范》](https://www.moe.gov.cn/jyb_sjzl/ziliao/A19/202103/W020210318300204215237.pdf). Taiwan: [教育部笔顺学习网](https://stroke-order.learningweb.moe.edu.tw/).
+  - **Calligraphy & signatures**: For `楷书` / `毛笔楷行` (e.g., `Ma Shan Zheng`), preserve exact stroke order (`先横后竖`, `先撇后捺`, `从左到右`, `从上到下`, `先外后内`), honor `顿笔` turns (e.g., `撇点`, `横钩`, `竖钩`), and isolate every crossing with `clip` polygons so intersecting strokes never appear early. For `行书` / `草书` (`Zhi Mang Xing`, `Liu Jian Mao Cao`), consult running-script exemplars (`行书笔顺` / `连笔牵丝`) rather than blindly welding kaishu paths together.
+- **English & Latin scripts (`en`, `fr`, `de`, `es`, ...)**:
+  - Consult cursive letter-formation / `ductus` references for the chosen style (brush cursive, Copperplate, Spencerian, print handwriting).
+  - **Signature mechanics**: Start capitals with natural entry flourishes; keep connected lowercase segments continuous (`gap: 0` with matched endpoints) or use brief brush lifts (`gap: 45–65ms`) when a brush script lifts at hairlines (`l`, `h`, `o`); return after completing the stem or word to place `i`/`j` dots and `t`/`H` crossbars (`gap: 90–140ms`). Check accented letters (`é`, `ñ`, `ü`, `İ`) individually instead of deferring every diacritic to word end.
+- **Russian & Cyrillic (`ru`, `uk`, `bg`, ...)**:
+  - Consult the [Middlebury Russian handwriting guide](https://www.middlebury.edu/institute/sites/default/files/2021-01/Russian-handwriting-and-pronounciation-guide.pdf) and search `прописи`, `порядок написания`, `соединение букв` for specific letter pairs.
+  - Verify capital entry loops, lowercase connection hooks (`л`, `м`, `я`), descender returns (`р`, `у`, `д`), and delayed marks (`й` breve, `ё` dots, optional stylistic `т` overline or `ш` underline depending on glyph form).
+- **Japanese & Korean (`ja`, `ko`)**:
+  - Japanese: search `書き順` / `筆順` / `ひらがな` and cross-check kanji strokes with [KanjiVG](https://kanjivg.tagaini.net/). Verify local kanji forms and kana connections separately.
+  - Korean: search `한글 획순` / `글자 쓰는 순서` for exact jamo stroke order inside each syllable block—never treat a whole syllable as one stroke.
+- **Arabic, Persian & RTL connected scripts (`ar`, `fa`, `ur`)**:
+  - Lock script style (Naskh, Ruq'ah, Nastaliq) and search native writing demos (`طريقة كتابة الحروف`). Use [W3C ALREQ](https://www.w3.org/TR/alreq/) for shaping/direction checks. Keep logical string order with `"dir": "rtl"` so the layout engine handles bidi shaping; never reverse characters or mirror paths.
+- **Other scripts & mixed-direction text**:
+  - Identify grapheme clusters, ligatures, diacritics, baselines, and direction. In Indic scripts (e.g., Devanagari), logical codepoint order, visual order, and writing order differ—trace by orthographic unit after final shaping.
+
+## 3. Recording Auditable Sources
+
+Store concise evidence entries in the plan's `sources` array (kept in JSON, not displayed in the UI):
+- Font name, version/subset note, and upstream repo URL
+- Authoritative stroke-order or cursive reference URL (with page/entry if applicable)
+- Explicit distinction between verified standard stroke order and artistic choices (flourishes, custom lifts, decorative overlines, pacing)

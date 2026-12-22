@@ -1,32 +1,52 @@
 ---
 name: natural-handwriting
 description: >-
-  Create or refine stroke-by-stroke handwriting animations, animated signatures, animated calligraphy, or a wordmark that writes itself.
-  Use for natural pen motion, script-specific stroke order for playback, pen lifts, ink pressure, or hover/touch replay of handwriting.
-  逐笔手写动画、签名动效、毛笔字笔顺演示、让字标像真人一笔一笔写出来，或调整已有书写的运笔、停顿与移开续写。
-  Анимация рукописного текста и подписи по штрихам.
-  Skip static font selection, OCR, e-signing, typewriter reveals, and generic logo transitions unless the user wants visible pen strokes.
+  Create or refine stroke-by-stroke handwriting animations, animated signatures,
+  animated calligraphy, and self-writing wordmarks in English, Chinese, Russian,
+  and other scripts. Use when a user asks for natural pen motion, authentic
+  stroke order, brush or cursive rhythm, pen lifts, or hover/tap handwriting
+  replay, or adjusts timing, pauses, or completion behavior on an existing
+  handwriting animation. 逐笔手写动画、中英文与俄语签名动效、毛笔字笔顺演示、
+  让字标像真人一笔一笔写出来。Анимация рукописного текста и подписи по штрихам.
+  Skip static font selection, OCR, e-signing, typewriter reveals, or generic
+  logo transitions unless visible pen strokes are requested.
+license: MIT
+compatibility: >-
+  Python 3.10+ (standard library) and a modern browser for offline HTML proofs;
+  optional fontTools (and brotli) for glyph coverage checks and WOFF2 subsetting.
+metadata:
+  author: Vania-YUE
+  version: "1.1.0"
 ---
 
-# 自然手写动画
+# Natural Handwriting
 
-按用户的语言交流并写交付说明。判断用户是否要看到文字随运笔逐渐形成。上下文已明确是手写动画时，“收笔再慢一点”“移开也要写完”等短句沿用当前目标。仅出现一个词、提到手写体、询问静态笔顺表或要做电子签署，不自动制作动画。显式调用时按用户指定的步骤和范围执行。
+Communicate and write delivery notes in the user's language. Confirm that the user wants text revealed stroke by stroke like a live pen or brush. Within an active handwriting task, short follow-ups ("slow down the final loop", "keep writing after mouseleave") continue the current deliverable. Do not auto-trigger animations for static font swaps, OCR, e-signing, static stroke-order charts, or typewriter effects; when invoked explicitly, follow the requested scope.
 
-用户给文字即可开工。保留原文，优先交付可运行的动画。在已有页面中就地集成。没有目标项目时，交付本地可打开的 HTML 和可编辑的笔画数据。用户只要选字、笔顺或方案时停在所需阶段。
+Start as soon as the user provides text. Preserve the original string verbatim and prioritize a runnable animation: integrate in place when working inside an existing app, or deliver a self-contained offline HTML proof alongside the editable stroke JSON when standalone. Stop earlier if the user only asked for font candidates, stroke order, or a plan.
 
-## 先定字形与写法
+## 1. Lock Text, Typeface & Stroke Evidence
 
-1. 从用户原文、标注或项目读取精确字符串。分辨同形异码、语言、地区、书体和书写方向。保留大小写、组合重音、附标、标点和混排顺序。只有歧义会改变写法且无法从上下文消除时才问。
-2. 先查项目或用户的字体与样本。需外部材料时，按[文字与证据](references/writing.md)用当地语言查找原作者字体、教材或动态范写。用整段原文实排候选，检查缺字、回退、连接和授权。已选定字形时优先保留。不要把私人原文上传给在线试字站。
-3. 区分教学笔顺和个性签名。按目标地区的范字逐字核对入笔、方向、转折、连笔、提笔、点画与补笔顺序。记录来源能证明什么。只有轮廓时，先补查书写资料。仍无定论时，装饰动效可用明确标注的拟写方案，教学演示只把核实的部分称为标准笔顺。
+1. **Read the exact text**: Identify script, language (`lang`), region, style (cursive signature, brush calligraphy, school teaching), and reading direction (`dir`). Preserve capitalization, combining marks, diacritics, punctuation, and mixed-script order. Ask only when an ambiguity changes how a character is written and cannot be inferred from context.
+2. **Choose & prepare an embeddable font**: Check the project's or user's existing font first. Otherwise consult [references/writing.md](references/writing.md) for verified open-licensed (SIL OFL) English, Chinese, and Russian handwriting fonts and native-language lookup sources. Render the full string to check glyph coverage, joins, diacritics, and license permissions. Never upload private user text to third-party online font previewers. For large fonts (especially CJK), subset to the exact characters (`fontTools.subset` to `.woff2`/`.ttf`) and rename modified subsets if OFL Reserved Font Names apply.
+3. **Verify stroke order & signature choices**: Separate standard teaching stroke order from artistic signature flourishes. Verify entry points, directions, bends, joins, lifts, and delayed marks against native references for the target region. Record what sources prove vs. what is artistic styling in the plan's `sources` array.
 
-## 再做笔路与节奏
+## 2. Trace Centerlines, Rhythm & Crossings
 
-- 先固定最终字体、字距、字重、语言和排版引擎。按成形后的整段文字描中心线，给路径标出覆盖的文字和依据。描一笔就看一次叠加。字体轮廓的内部存储顺序不代表落笔顺序。避免沿空心外框描边、横向擦除、逐字符淡入。
-- 按[实现与验收](references/motion.md)制作样片。可用 `scripts/preview.py` 从本地字体生成坐标网格，补完笔画后再生成离线动画。具体笔顺由你查证并编排，工具只负责测量和播放。已有技术栈能实现同样效果时直接集成，保留真实语义文本。
-- 让手沿路径而非均匀时间推进。落笔由轻到实，长弧和顺势连笔提速，转折与回锋放慢。只在真正离纸的位置收细、短停、换位。墨迹与笔尖共用一条路径和时间曲线。检查交叉处是否提前透出后写的笔画。
-- 互动字标默认完整静置。悬停或触摸触发一遍，移开继续，中途再进入不重启，末笔完成才允许下一次。尊重用户指定的播放方式、无障碍动效偏好与宿主原有点击行为。避免默认添加声波、说明字或额外控件。
+1. **Measure on the rendered glyph**: Lock final font, tracking, weight, language, and layout engine before tracing. Use `scripts/preview.py` with `--guide` to generate the 100-unit SVG coordinate grid, then trace open centerlines (`M` plus `L`/`Q`/`C` commands) in true writing order. Font contour storage order is not stroke order. Avoid hollow outline tracing, horizontal wipes, or per-character fades.
+2. **Follow script-specific signature mechanics** (details & JSON examples in [references/motion.md](references/motion.md)):
+   - **English & Latin cursive**: Sweep decorative capital flourishes with natural bend deceleration; join lowercase runs seamlessly (`gap: 0` with matched endpoints) or use light brush lifts (`gap: 45–65ms`); return after the body to add `i`/`j` dots and `t`/`H` crossbars (`gap: 90–140ms`); add `clip` polygons at stem and loop crossings.
+   - **Chinese brush & running script**: Follow regional stroke order (`笔顺`, e.g., mainland GB / Taiwan MOE) or matching `行书/草书` exemplars; use wider masks (`width: 12–22`) for brush swells; pause naturally between strokes (`gap: 70–140ms`, or `30–50ms` for connected `牵丝` transitions); isolate every `横`/`竖`/`撇`/`捺` crossing with tight `clip` polygons so later strokes never bleed early.
+   - **Russian & Cyrillic cursive**: Honor looped capitals, lowercase connector hooks (`л`, `м`, `я`), ascender/descender returns, and delayed diacritics (`й` breve, `ё` dots, optional `т` overline or `ш` underline) with `clip` protection at crossings.
+3. **Pace like a real hand**: Rely on curvature-adaptive easing (`pace()`) or monotonic `linear()` stops so the pen eases into ink, accelerates along sweeping arcs, and slows through sharp bends and `顿笔` corners. Lift and pause only where the pen genuinely leaves the paper. Keep ink reveal and pen tip bound to the same path and timeline.
+4. **Respect interactive UX**: Wordmarks and signatures rest fully visible by default. Hover, tap, or keyboard activation plays once; moving away lets the stroke finish; re-entering mid-play does not restart until the final stroke settles. Honor `prefers-reduced-motion`, preserve semantic text and native click/link behavior, and avoid unsolicited control chrome.
 
-## 验证交付
+## 3. Verify Visually & Deliver
 
-在真实渲染器看起笔、交叉、提笔、补笔、收笔和完成后的画面。对照无蒙版原字，检查遗漏、提前显墨、变形、裁切、布局位移。实测快速移出、重入、重播、触屏、减少动态效果和字体加载失败。交付时简要注明采用的字体及授权、笔顺依据与设计取舍、演示或部署入口、实测和未核实部分。
+Inspect the real rendered output in a browser:
+- Check `--guide` to confirm stroke numbering and centerline alignment.
+- Open `<proof>.html#coverage` and compare against the idle unmasked glyph until coverage reaches ~100% with zero clipped edges or deformations.
+- Step through strokes (or inspect playback frames) to verify zero early ink bleed at crossings, clean pen lifts, smooth corner deceleration, and zero jump when settling back to idle.
+- Test rapid mouseleave/re-enter, replay, touch/keyboard trigger, `prefers-reduced-motion`, and font-load fallback.
+
+Deliver the runnable HTML/component and editable stroke JSON, with brief notes stating the font and license, stroke-order references vs. artistic choices, entry point, and what was verified.

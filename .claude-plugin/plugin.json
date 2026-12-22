@@ -1,0 +1,22 @@
+{
+  "name": "natural-handwriting",
+  "version": "1.1.0",
+  "description": "Animate English, Chinese, Russian, and multilingual handwriting signatures and calligraphy stroke by stroke with natural pen motion.",
+  "author": {
+    "name": "Vania-YUE",
+    "url": "https://github.com/Vania-YUE"
+  },
+  "repository": "https://github.com/Vania-YUE/natural-handwriting",
+  "license": "MIT",
+  "keywords": [
+    "handwriting",
+    "signature",
+    "calligraphy",
+    "svg-animation",
+    "stroke-order",
+    "chinese",
+    "english",
+    "russian",
+    "agent-skill"
+  ]
+}

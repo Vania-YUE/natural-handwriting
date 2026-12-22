@@ -1,75 +1,143 @@
 # Natural Handwriting
 
-[简体中文](README.zh-CN.md) · [Install](#install) · [Download the interactive demo](https://github.com/Vania-YUE/natural-handwriting/releases/latest/download/privet.html)
+[简体中文](README.zh-CN.md) · [Demos](#demos) · [Install](#install) · [Try It](#try-it) · [Rebuild Locally](#rebuild-the-demos-without-an-agent)
 
-A Codex skill for making text write itself. Give Codex a word, a language, and a style. It looks for a suitable typeface and handwriting references, traces the pen paths, and builds an animation you can replay.
+A cross-agent **Agent Skill** that makes text write itself stroke by stroke — built for **English**, **Chinese**, **Russian**, and other scripts. Works out of the box with **Claude Code**, **OpenAI Codex**, **Antigravity**, **Cursor**, **Gemini CLI**, **Windsurf**, **GitHub Copilot**, and any [Agent Skills](https://agentskills.io)–compatible assistant.
+
+Give your agent a word, a language, and a style. Instead of fake horizontal wipes, hollow-outline tracing, or typewriter fades, it selects an embeddable open-licensed typeface, subsets large fonts (like CJK) to a few kilobytes, verifies authentic stroke order and cursive joins, traces open pen centerlines with curvature-adaptive pacing and crossing masks, and delivers a replayable offline HTML proof or in-place web component.
+
+---
+
+## Demos
+
+Open any offline HTML demo in a browser (`demo/hello.html`, `demo/nihao.html`, `demo/privet.html`). Hover, tap, or focus and press Enter to replay. Moving the pointer away lets the signature finish uninterrupted. With `prefers-reduced-motion` enabled, the word stays cleanly static.
+
+### English · `Hello`
+
+![Hello written in English brush cursive, with a sweeping capital H flourish, smooth lowercase brush lifts, and a delayed crossbar](demo/hello.gif)
+
+**Hello** uses a renamed 3.4 KB subset of [Alex Brush](https://github.com/google/fonts/tree/main/ofl/alexbrush) (SIL OFL 1.1). Watch the pen trace the sweeping left flourish of **H**, drop the right stem, lift back for the crossbar without leaking ink across intersections, then glide through **e-l-l-o** into the final exit flick.
+Files: [hello.json](demo/hello.json) · [hello.html](demo/hello.html) · [hello.woff2](demo/hello.woff2)
+
+### 中文 · `你好`
+
+![你好 written in Chinese calligraphy brush strokes following standard stroke order, with crisp brush pauses and zero early ink bleed at crossings](demo/nihao.gif)
+
+**你好** (“Hello” in Chinese) uses a renamed 1.45 KB subset of [Ma Shan Zheng 马善政毛笔楷书](https://github.com/google/fonts/tree/main/ofl/mashanzheng) (SIL OFL 1.1). All 13 strokes follow mainland China’s standard stroke order ([《通用规范汉字笔顺规范》](https://www.moe.gov.cn/jyb_sjzl/ziliao/A19/202103/W020210318300204215237.pdf)), slowing naturally into `顿笔` corners (such as `撇点` and `竖钩`) while `clip` polygons keep crossing strokes completely hidden until their turn.
+Files: [nihao.json](demo/nihao.json) · [nihao.html](demo/nihao.html) · [nihao.woff2](demo/nihao.woff2)
+
+### Русский · `Привет`
 
 ![Привет written in Russian cursive, with a looped capital П and a final stroke above т](demo/privet.gif)
 
-**Привет** means “Hello” in Russian. Watch the pen slow around the loops, lift between strokes, then return to add the line above **т**. The ten paths follow this particular lettering. They illustrate one artistic interpretation of Russian cursive.
+**Привет** (“Hello” in Russian) uses a renamed 7.7 KB subset of [Great Vibes](https://github.com/google/fonts/tree/main/ofl/greatvibes) (SIL OFL 1.1). Watch the pen slow around the capital **П** loop, connect the lowercase cursive letters smoothly, lift naturally, and return to place the final line above **т**.
+Files: [privet.json](demo/privet.json) · [privet.html](demo/privet.html) · [privet.woff2](demo/privet.woff2)
 
-Open the downloaded HTML in a browser. Hover, tap, or focus the word and press Enter. Moving away lets the pen finish. With reduced motion enabled, the word stays still. The demo works offline.
+---
 
 ## Install
 
-### With Codex
+`natural-handwriting` follows the open [Agent Skills](https://agentskills.io) layout (`skills/natural-handwriting/SKILL.md`), includes a native Claude Code plugin manifest (`.claude-plugin/`), and keeps OpenAI Codex UI metadata (`agents/openai.yaml`).
 
-Paste this into Codex using the [skill installer](https://github.com/openai/skills/tree/main/skills/.system/skill-installer).
+### One-line install (Recommended · All major agents)
 
-```text
-$skill-installer install https://github.com/Vania-YUE/natural-handwriting/tree/main/skills/natural-handwriting
-```
-
-Restart Codex and type `$natural-handwriting` to select the skill.
-
-### From a ZIP
-
-1. [Download natural-handwriting.zip](https://github.com/Vania-YUE/natural-handwriting/releases/latest/download/natural-handwriting.zip) and extract it.
-2. Copy the `natural-handwriting` folder into `$CODEX_HOME/skills/`. The default is `~/.codex/skills/` on macOS and Linux or `%USERPROFILE%\.codex\skills\` on Windows.
-3. Check that `natural-handwriting/SKILL.md` is directly inside the skills directory. Keep `assets/`, `references/`, `scripts/` and `agents/` alongside it. Restart Codex.
-
-For one project only, copy [the same folder](skills/natural-handwriting/) into the project's `.agents/skills/` instead. Choose one installation location per project to avoid duplicate entries.
-
-## Try it
-
-```text
-$natural-handwriting Animate “Привет” in Russian cursive. Find a font
-I can embed, check the letter joins, and make the pen lift naturally.
-Give me an offline HTML file and the editable stroke plan.
-```
-
-```text
-Make the wordmark in my site header write itself on hover. Keep the
-current typeface and alignment. Finish the signature if I move away.
-```
-
-```text
-$natural-handwriting Show how to write 十, one stroke at a time.
-Use a mainland Chinese school reference and cite it. Pause between
-strokes and keep the vertical stroke hidden until the horizontal ends.
-```
-
-The skill can also be selected from context when a request describes visible pen motion. Follow-ups such as “slow down the last loop” work in an active handwriting task. For a font change, OCR, electronic signing, or a typewriter effect, use the corresponding workflow. Explicit invocation is the most reliable way to select this skill.
-
-## Rebuild the demo without Codex
-
-Clone or download this repository and run the following from its root. The renderer needs Python 3.10+ and a modern browser. FontTools is optional for glyph checks. On Windows, `py -3` can replace `python3`.
+Works with **Claude Code**, **Codex**, **Antigravity**, **Cursor**, **Gemini CLI**, **Windsurf**, **GitHub Copilot**, **OpenCode**, and more:
 
 ```sh
-python3 skills/natural-handwriting/scripts/preview.py demo/privet.json --font demo/privet.woff2 --license demo/OFL.txt --out proof.html
+npx skills add Vania-YUE/natural-handwriting
 ```
 
-Open `proof.html` locally. The script writes a new file and refuses to overwrite an existing one. To inspect the numbered paths, run the same command with `--guide --out grid.html` in place of `--out proof.html`.
+### Agent-specific installation
 
-### Adapt it to another word
+| Agent | Install Command or Path | How to Invoke |
+| :--- | :--- | :--- |
+| **Claude Code** | `/plugin marketplace add Vania-YUE/natural-handwriting`<br>`/plugin install natural-handwriting@natural-handwriting`<br>*(or copy `skills/natural-handwriting` to `~/.claude/skills/` or `.claude/skills/`)* | Auto-triggers from prompt, or `/natural-handwriting` |
+| **OpenAI Codex** | `$skill-installer install https://github.com/Vania-YUE/natural-handwriting/tree/main/skills/natural-handwriting`<br>*(or copy to `~/.codex/skills/` or `.agents/skills/`)* | Auto-triggers from prompt, or `$natural-handwriting` |
+| **Antigravity** | Copy `skills/natural-handwriting` into `.agents/skills/` (workspace) or `~/.gemini/config/skills/` (global) | Auto-triggers from prompt |
+| **Cursor** | Copy `skills/natural-handwriting` into `.agents/skills/` or `.cursor/skills/` (workspace) or `~/.cursor/skills/` (global) | Auto-triggers from prompt |
+| **Gemini CLI** | Copy `skills/natural-handwriting` into `.gemini/skills/` (workspace) or `~/.gemini/skills/` (global) | Auto-triggers via `activate_skill` |
+| **Manual / Other** | Clone this repo or download the release ZIP, then place `skills/natural-handwriting/` (keeping `SKILL.md`, `assets/`, `references/`, `scripts/`, `agents/` together) in your agent's skills directory | Reference `natural-handwriting` in your prompt |
 
-1. Set `text`, `lang`, `dir` and an empty `strokes` array in a new JSON file. Choose a font licensed for embedding. The bundled subset covers only **Привет**.
-2. Run the guide command with your new file and font. Inspect the shaped word on the 100-unit grid. For each pen movement, trace an open SVG centerline in writing order.
-3. Use [privet.json](demo/privet.json) as an example. Set `d` for the path and `width` for the ink mask. Optional `ms` controls duration, `gap` controls the pause before a stroke, and `clip` limits ink at crossings. With no custom easing the player slows down at bends.
-4. Render again, inspect `proof.html#coverage` after reload, and compare with the original. For an existing app, ask Codex to integrate the result into its actual component.
+> Choose one install location per project (global **or** project-local) to avoid duplicate skill entries.
 
-The renderer plays paths supplied in the plan. Changing the text alone cannot derive stroke order from a font. For teaching, check local writing conventions against a suitable source. For signatures, distinguish the reference forms from the artist's choices.
+---
 
-## Sources and licenses
+## Try It
 
-The [Middlebury Russian handwriting guide](https://www.middlebury.edu/institute/sites/default/files/2021-01/Russian-handwriting-and-pronounciation-guide.pdf) provides letterform references. The demo uses a renamed subset of [Great Vibes](https://github.com/googlefonts/great-vibes) under the [SIL Open Font License 1.1](demo/OFL.txt). The skill, code, documentation, and original pen paths are available under the [MIT License](LICENSE). The font retains its own license.
+**English signature animation**
+
+```text
+Use natural-handwriting to animate my English signature "Alex Rivera" in a
+flowing cursive script. Pick an open-licensed font, delay the dot on "i",
+and give me an offline HTML proof plus editable stroke JSON.
+```
+
+**Chinese brush / running-script signature**
+
+```text
+用 natural-handwriting 把「春风十里」做成自然的中文毛笔手写签名动画。
+按规范笔顺逐笔书写，把字体裁剪成轻量 woff2，交叉处不要提前漏墨，输出离线 HTML 和笔画 JSON。
+```
+
+**Russian cursive signature**
+
+```text
+Use natural-handwriting to animate “Привет” in Russian cursive. Pick an
+embeddable font, verify the letter joins, add natural pen lifts, and give
+me an offline HTML file and the editable stroke plan.
+```
+
+**Integrate into a live website wordmark**
+
+```text
+Make the wordmark in my site header write itself smoothly on hover. Keep
+the existing font and alignment, finish the signature if the pointer leaves
+early, and respect prefers-reduced-motion.
+```
+
+**Stroke-order teaching**
+
+```text
+Show how to write 十, one stroke at a time. Follow the mainland Chinese
+school standard and cite the source. Pause between strokes and keep the
+vertical stroke hidden while the horizontal crosses it.
+```
+
+The skill also auto-activates when your prompt asks for visible stroke-by-stroke pen motion, signature replay, or adjustments such as “slow down the last loop.” Static font swaps, OCR, e-signing, and typewriter reveals stay out of scope unless you explicitly ask for visible pen strokes.
+
+---
+
+## Rebuild the Demos Without an Agent
+
+Clone this repository and run any command below from the repo root. Requires **Python 3.10+** (standard library only) and a modern browser. `fontTools` is optional for glyph-coverage checks. On Windows, replace `python3` with `py -3`.
+
+```sh
+# English · Hello
+python3 skills/natural-handwriting/scripts/preview.py demo/hello.json --font demo/hello.woff2 --license demo/OFL-AlexBrush.txt --out hello-proof.html
+
+# Chinese · 你好
+python3 skills/natural-handwriting/scripts/preview.py demo/nihao.json --font demo/nihao.woff2 --license demo/OFL-MaShanZheng.txt --out nihao-proof.html
+
+# Russian · Привет
+python3 skills/natural-handwriting/scripts/preview.py demo/privet.json --font demo/privet.woff2 --license demo/OFL.txt --out privet-proof.html
+```
+
+- Pass `--guide` to inspect the 100-unit coordinate grid and numbered stroke paths.
+- Open `<proof>.html#coverage` (and reload) to compare full mask coverage against the idle glyph.
+- Pass `--force` (`-f`) only when you want to overwrite an existing output file.
+
+### Adapt to your own text
+
+1. Create a new JSON file with `text`, `lang`, `dir`, and `"strokes": []`, and pick an embeddable font (each bundled `.woff2` is subsetted to its demo characters only).
+2. Run `preview.py` with `--guide` and inspect the shaped word on the 100-unit grid.
+3. Trace one open SVG centerline (`d`) per pen movement in real writing order. Tune `width`, `ms`, `gap`, and optional `clip` polygons at crossings (see [hello.json](demo/hello.json), [nihao.json](demo/nihao.json), and [privet.json](demo/privet.json)).
+4. Re-render without `--guide`, verify `#coverage` against the static glyph, and test live playback. See [references/writing.md](skills/natural-handwriting/references/writing.md) and [references/motion.md](skills/natural-handwriting/references/motion.md) for full details.
+
+---
+
+## Sources and Licenses
+
+- **Skill, code, documentation, and original pen paths**: [MIT License](LICENSE).
+- **English demo (`Hello`)**: renamed subset of [Alex Brush](https://github.com/google/fonts/tree/main/ofl/alexbrush) under [SIL Open Font License 1.1](demo/OFL-AlexBrush.txt).
+- **Chinese demo (`你好`)**: renamed subset of [Ma Shan Zheng](https://github.com/google/fonts/tree/main/ofl/mashanzheng) under [SIL Open Font License 1.1](demo/OFL-MaShanZheng.txt); stroke order verified against [《通用规范汉字笔顺规范》](https://www.moe.gov.cn/jyb_sjzl/ziliao/A19/202103/W020210318300204215237.pdf).
+- **Russian demo (`Привет`)**: renamed subset of [Great Vibes](https://github.com/google/fonts/tree/main/ofl/greatvibes) under [SIL Open Font License 1.1](demo/OFL.txt); letterforms referenced from the [Middlebury Russian handwriting guide](https://www.middlebury.edu/institute/sites/default/files/2021-01/Russian-handwriting-and-pronounciation-guide.pdf).

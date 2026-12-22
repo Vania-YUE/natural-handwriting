@@ -70,6 +70,7 @@ def main():
     ap.add_argument("--license", type=Path, help="Embed a plain-text license and copyright notice")
     ap.add_argument("--guide", action="store_true", help="Draw coordinates and numbered centerlines")
     ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("-f", "--force", action="store_true", help="Overwrite an existing output file")
     args = ap.parse_args()
     try:
         plan = json.loads(args.plan.read_text(encoding="utf-8-sig"))
@@ -83,7 +84,8 @@ def main():
         plan["license"] = args.license.read_text(encoding="utf-8-sig") if args.license else ""
         payload = json.dumps(plan, ensure_ascii=True, allow_nan=False).replace("<", "\\u003c")
         template = Path(__file__).resolve().parents[1] / "assets" / "preview.html"
-        with args.out.open("x", encoding="utf-8", newline="\n") as out:
+        mode = "w" if args.force else "x"
+        with args.out.open(mode, encoding="utf-8", newline="\n") as out:
             out.write(template.read_text(encoding="utf-8-sig").replace("__PLAN__", payload))
         print(args.out)
     except (OSError, ValueError, TypeError) as error:

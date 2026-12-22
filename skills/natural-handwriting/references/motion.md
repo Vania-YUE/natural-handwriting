@@ -1,49 +1,92 @@
-# 从真实字形到可播放的笔路
+# From Rendered Glyphs to Playable Strokes
 
-## 独立样片
+## 1. Standalone Proof Workflow
 
-使用技能目录的 `scripts/preview.py`，Python 3.10+ 标准库即可。环境有 FontTools 时额外预检字符覆盖。工具会把本地字体和指定的许可原文嵌入 HTML。仅使用获准嵌入的字体，将需要随附的版权与许可文本用 `--license` 带入。路径在调用时明确传入，JSON 不能替你读取外部文件。HTML 含原文、完整计划和字体，不要放入无关个人资料或凭据。
+Use `scripts/preview.py` (Python 3.10+ standard library; optional `fontTools` adds glyph-coverage prechecks). The script embeds your local font and `--license` notice directly into a self-contained offline HTML file. Never put unrelated personal data or credentials into the plan JSON.
 
-从一个 UTF-8 的 `plan.json` 起步。只先写原文、语言标签、方向和空 strokes 数组。一个计划对应一行已经确定写法的文字。保留文字的逻辑顺序。
+Start with a UTF-8 `plan.json` holding one logical line of text and an empty `strokes` array:
 
 ```json
-{"text":"Слушай","lang":"ru","dir":"ltr","strokes":[]}
+{"text": "Hello", "lang": "en", "dir": "ltr", "strokes": []}
 ```
 
-在工作目录执行下列命令，将脚本位置与字体路径换成实际文件。输出使用新文件名，避免覆盖已审阅版本。
+Generate the coordinate guide, trace strokes, then build the playable proof (use `-f` / `--force` only when intentionally overwriting an iterative file):
 
 ```sh
 python /path/to/natural-handwriting/scripts/preview.py plan.json --font face.woff2 --license OFL.txt --guide --out grid.html
 python /path/to/natural-handwriting/scripts/preview.py plan.json --font face.woff2 --license OFL.txt --out proof.html
 ```
 
-1. 用第一条命令生成网格，在浏览器中打开，等待字体就绪。SVG 字号为 100，基线 y=0，y 向下增大，每格 10，RTL 的 x 可为负数。按图上刻度而非截图像素坐标描画。若实排与目标不一致，先统一字体版本、语言、字距和塑形。改字或换字体后重新取样。
-2. 按范写次序编写 `strokes`。每一项对应一段中心线，顺序由数组决定。以 `M` 绝对起笔，用 `L`、`Q`、`C` 等明确给出绘制命令。断开的笔画分项，不用闭合外轮廓。点画也画一段短路径。先给每项写 `d` 和 `width`，添加 `part` 标注对应字或附标。可将笔顺证据保存在计划的 `sources` 中，不会显示在界面上。
-3. 仍用 `--guide` 生成新文件复核路径及起点编号，再用第二条命令出样片。浏览器打开 `proof.html#coverage` 并刷新，可单独看所有蒙版完成时的结果。将其与普通模式静止图逐像素对比。发现缺笔先校正轨迹，局部加宽。若透出邻笔，缩窄或加 `clip`，必要时将相交处拆为单独笔画层。
-4. 正常打开样片。悬停、点击、轻触或聚焦后按 Enter 均可播放。用 button 的 `data-state` 检查 `idle / writing / guide / coverage / error`。样片用于迭代，交付前把用户所需触发逻辑、尺寸和视觉主题落在实际目标中。用户要现有产品内效果时，不能只交付样片。
+1. **Inspect the guide grid**: Open `grid.html` in a real browser and wait for `button[data-state="guide"]`. SVG font size is `100`, baseline is `y = 0` (`y` grows downward), grid spacing is `10` units, and RTL `x` may be negative. Read coordinates from the grid axes rather than screenshot pixels. Re-sample whenever you change text, font, weight, or tracking.
+2. **Trace open centerlines in writing order**: Add items to `strokes`. Every `d` must be an open SVG path starting with `M` followed by explicit `L`, `Q`, `C`, etc. Separate pen lifts into distinct stroke entries—never trace closed outer contours. Even short dots (`点`) need a short line/curve path. Add `part` labels for clarity and record provenance in `sources`.
+3. **Iterate on coverage & crossing isolation**:
+   - Re-run `--guide` to inspect numbered starting points and red centerlines on the glyph.
+   - Build `proof.html` and open `proof.html#coverage` (reload after setting hash) to view the final combined mask state. Compare pixel-for-pixel against the normal idle view. Fix missed edges by refining the centerline or widening `width`; fix early bleed-through at intersections by narrowing `width` or adding a `clip` polygon.
+4. **Verify live playback**: Open `proof.html` normally. Hover, click/tap, or focus + Enter replays once. Inspect `button[data-state]` transitions (`idle` → `writing` → `idle`, plus `guide`, `coverage`, `error`). When targeting an existing website or app, integrate the verified paths and timing into the real component rather than stopping at the standalone proof.
 
-## 数据约定
+## 2. Stroke Data Reference & Script Examples
 
-下面仅展示 Great Vibes 俄语 С 的首笔。改作其他字时重新量取，不能把这段当成完整单词的轨迹。
+### Field Guide
 
+| Field | Required | Default | Guidance |
+| :--- | :--- | :--- | :--- |
+| `part` | No | — | Human-readable label (e.g., `"H · crossbar"`, `"好 · 1 撇点"`, `"т · overline"`). |
+| `d` | **Yes** | — | Open SVG centerline path (`M` + `L`/`Q`/`C`...). |
+| `width` | No | `10` | Reveal mask width in SVG units (`8–14` for English/Russian cursive; `12–22` for Chinese brush calligraphy). |
+| `ms` | No | length-based | Active writing duration in ms (`110–250` for dots/ticks; `220–400` for medium strokes; `400–650` for sweeping capital flourishes). |
+| `gap` | No | `0` first, `85` after | Airborne pause before this stroke in ms. Set `0` with matched endpoints for continuous cursive joins; `40–65` for quick brush lifts / `牵丝`; `75–110` for normal lifts; `120–160` for inter-character jumps or delayed return marks. |
+| `ease` | No | auto `pace()` | Optional monotonic CSS easing (`linear(...)`). Omit to let `pace()` automatically slow at sharp bends and cushion pen landing/lift. |
+| `clip` | No | — | Polygon `[[x1,y1], [x2,y2], ...]` in the same SVG coordinates restricting where this stroke's mask can reveal ink—essential wherever a later stroke crosses an earlier one. |
+
+### Concrete Examples Across Scripts
+
+**English cursive (`H` flourish with crossing `clip` so crossbar stays hidden until stroke 3):**
 ```json
 {
-  "part": "С",
-  "d": "M19 -80 C10 -10 89 -28 83 -60 C78 -94 5 -74 10 -16 C12 16 53 18 76 -13",
-  "width": 10,
-  "ms": 590,
+  "part": "H · flourish and left stem",
+  "d": "M31 -43 C36 -25 22 -16 10 -19 C-1 -23 2 -48 22 -61 C42 -73 66 -73 64 -58 C62 -47 45 -22 29 6",
+  "width": 13,
+  "ms": 620,
   "gap": 0,
-  "ease": "linear(0, .025 7%, .26 24%, .34 34%, .38 41%, .45 49%, .71 66%, .86 83%, .97 94%, 1)"
+  "clip": [[-4, -78], [72, -78], [72, -46], [52, -23], [45, -23], [46, -15], [37, 12], [20, 12], [35, -14], [39, -23], [30, -23], [24, -14], [-4, -14]]
 }
 ```
 
-- `width` 为蒙版宽度，默认 10 个 SVG 单位。按局部粗细调节。`clip` 可选，用 `[[x1,y1],[x2,y2],[x3,y3]]` 等多边形限制这一段的显墨范围，和字形共用坐标系。
-- `gap` 是本段前的空中时间，单位为毫秒。首笔默认 0，后续默认 85。衔接处设为 0 并让两段端点相接。只有真正换位才提笔。大跨度回补可略停久一些。
-- `ms` 仅计书写时长，缺省时按路径长度估算。`ease` 可指定单调 CSS 缓动，缺省时按弧长采样，在转角减速、落笔和收笔位置缓冲。`linear()` 每一项为“累计路程比例 时间百分比”。以真实笔路调节，避免每画都从静止重新加速、随机抖动或匀速扫过整行。
-- 预览器只消费提供的路径，字符覆盖检查也无法判定书写方向或笔顺。对于教学动画，优先使用明确分笔的轮廓与中心线一一裁切，尤其留意交点、封口和重复描过处。
+**Chinese brush calligraphy (`好 · 1 撇点` with `clip` isolating later `撇` and `横` crossings):**
+```json
+{
+  "part": "好 · 1 撇点",
+  "d": "M129 -69 C125 -55 121 -40 119 -32 C125 -27 134 -18 140 -7",
+  "width": 18,
+  "ms": 380,
+  "gap": 140,
+  "clip": [[120, -76], [140, -68], [131, -49], [126, -34], [137, -25], [150, -11], [141, 1], [130, -7], [128, -17], [122, -25], [113, -31], [116, -40], [119, -48]]
+}
+```
 
-## 落地与回归
+**Russian cursive (delayed stylistic `т` overline with natural return `gap`):**
+```json
+{
+  "part": "т · overline",
+  "d": "M259 -38 C266 -49 288 -33 298 -47",
+  "width": 8,
+  "ms": 135,
+  "gap": 128
+}
+```
 
-用宿主已有技术实现。Web 中可用 SVG 的 `mask` 与 `pathLength=1`，用同一路径和时间表驱动墨迹与笔尖，书写时才应用蒙版。关键是完整字形先正确排版，中心线只控制显露。组件多实例要使用独立的蒙版 ID。初始化前、资源失败和减少动态效果时显示可读原文，保留语言、方向和可访问名称；已有标题或链接不为装饰动画额外增加键盘停靠点。
+## 3. Visual QA & Production Integration
 
-用非悬停状态持有本次播放。要能在触发后立刻离开、半程返回时继续原时间线。末笔完成或用户取消动效时清理，避免旧回调重置下一次。检查不同尺寸、深浅色、键盘和实际触控或其模拟，慢放核对落笔前是否存在孤立墨点、转折是否出轨、提笔停顿时笔尖是否消失、最终切回静态时有无跳动。只报告实际运行过的测试。
+### Fast Automated Verification Loop
+
+When a headless browser (e.g., Playwright / Chrome DevTools) is available, verify three objective checks before delivering:
+1. **Coverage parity**: Capture `proof.html` (idle) and `proof.html#coverage`; compare ink pixels to confirm ~100% of glyph ink is revealed with no clipped corners.
+2. **Step-by-step bleed check**: In `#coverage`, reveal `#ink > path` elements `1..k` incrementally and inspect a contact strip to catch any crossing where a later stroke peeks out prematurely.
+3. **Playback & accessibility check**: Trigger playback via hover/click, confirm `mouseleave` does not cancel mid-run, re-entering mid-run does not restart, `prefers-reduced-motion: reduce` keeps text static, and switching back to idle produces zero layout/rasterization shift.
+
+### Integrating Into Existing Web Apps
+
+- Use an SVG `<mask maskUnits="userSpaceOnUse">` with `pathLength="1"` and drive ink reveal and pen tip from the same paths and timing schedule.
+- Assign unique mask/clip IDs per component instance so multiple animations on one page do not collide.
+- Keep real semantic text (`<text>` or accessible label) with accurate `lang` and `dir`; do not add extra keyboard tab stops to decorative headings or existing links.
+- Hold active playback state outside CSS `:hover` so leaving mid-stroke lets the signature complete smoothly, and cancel/clean up animations cleanly on completion or reduced-motion change. Report only checks you actually ran.

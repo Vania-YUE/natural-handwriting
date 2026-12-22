@@ -1,4 +1,4 @@
 interface:
   display_name: "Natural Handwriting · 自然手写动画"
-  short_description: "Animate handwriting stroke by stroke with natural pen lifts"
-  default_prompt: "Use $natural-handwriting to animate “Привет” in Russian cursive, with natural pen lifts and uninterrupted playback after hover."
+  short_description: "Animate English, Chinese & Russian signatures stroke by stroke with natural pen motion"
+  default_prompt: "Use $natural-handwriting to create a smooth stroke-by-stroke handwriting signature animation (English, Chinese, or Russian) with natural pen lifts and uninterrupted hover replay."

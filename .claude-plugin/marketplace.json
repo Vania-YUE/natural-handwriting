@@ -1,0 +1,20 @@
+{
+  "name": "natural-handwriting",
+  "owner": {
+    "name": "Vania-YUE",
+    "url": "https://github.com/Vania-YUE"
+  },
+  "metadata": {
+    "description": "Cross-agent skill for stroke-by-stroke handwriting, calligraphy, and signature animations across English, Chinese, Russian, and other scripts.",
+    "version": "1.1.0"
+  },
+  "plugins": [
+    {
+      "name": "natural-handwriting",
+      "source": "./",
+      "description": "Create or refine stroke-by-stroke handwriting and signature animations in English, Chinese, Russian, and other scripts with natural pen lifts and offline HTML proofs.",
+      "version": "1.1.0",
+      "license": "MIT"
+    }
+  ]
+}

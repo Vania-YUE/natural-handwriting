@@ -1,0 +1,174 @@
+<!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 Vania-YUE
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Handwriting Preview</title>
+<style>
+:root{color-scheme:light dark;color:#162d29;background:#faf9f5}
+body{display:grid;place-items:center;min-height:100dvh;margin:0}
+button{display:block;appearance:none;border:0;background:none;padding:0;color:inherit;cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:default;opacity:1}
+button:focus-visible{outline:2px solid #47af94;outline-offset:4px}
+svg{display:block;width:min(92vw,1050px);max-height:82dvh;overflow:visible}
+#word{font:400 100px Proof;fill:currentColor;white-space:pre;text-rendering:geometricPrecision}
+@media(prefers-color-scheme:dark){:root{color:#f0f7f5;background:#121918}}
+</style>
+<button type="button" disabled>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs><mask id="ink" maskUnits="userSpaceOnUse" stroke="white" fill="none" stroke-linecap="round" stroke-linejoin="round"></mask></defs>
+  <text id="word" x="0" y="0"></text>
+  <g id="tips" fill="none" stroke="#32ae92" stroke-linecap="round"></g>
+</svg>
+</button>
+<script type="application/json" id="plan">{"text": "Hello", "lang": "en", "dir": "ltr", "sources": ["Alex Brush regular, subset for Hello. https://github.com/google/fonts/tree/main/ofl/alexbrush", "English cursive signature pen paths adapted to this brush script typeface. Flourish timing, brush lifts, and crossbar return are artistic choices."], "strokes": [{"part": "H \u00b7 flourish and left stem", "d": "M31 -43 C36 -25 22 -16 10 -19 C-1 -23 2 -48 22 -61 C42 -73 66 -73 64 -58 C62 -47 45 -22 29 6", "width": 13, "ms": 620, "gap": 0, "clip": [[-4, -78], [72, -78], [72, -46], [52, -23], [45, -23], [46, -15], [37, 12], [20, 12], [35, -14], [39, -23], [30, -23], [24, -14], [-4, -14]]}, {"part": "H \u00b7 right stem", "d": "M124 -73 C102 -54 78 -25 72 -4 C69 5 76 7 86 2", "width": 13, "ms": 380, "gap": 85, "clip": [[94, -78], [132, -78], [90, -23], [81, -23], [79, -14], [91, -4], [91, 12], [63, 12], [68, -14], [74, -23]]}, {"part": "H \u00b7 crossbar", "d": "M20 -10 C25 -18 36 -19 52 -18 C66 -17 81 -17 89 -21", "width": 10, "ms": 260, "gap": 95}, {"part": "e", "d": "M96 -13 C109 -14 120 -21 119 -28 C117 -35 103 -30 94 -15 C89 -4 96 3 108 -1 C115 -3 120 -9 124 -15", "width": 11, "ms": 360, "gap": 75, "clip": [[86, -37], [123, -37], [123, -19], [122, -13], [116, 6], [86, 6]]}, {"part": "l \u00b7 first", "d": "M148 -48 C139 -37 125 -15 121 -4 C119 2 128 2 138 -5 C144 -9 148 -14 150 -17", "width": 13, "ms": 300, "gap": 55, "clip": [[135, -55], [156, -55], [146, -24], [147, -18], [146, -12], [139, 6], [114, 6], [121, -20]]}, {"part": "l \u00b7 second", "d": "M172 -48 C163 -37 149 -15 145 -4 C143 2 152 2 162 -5 C168 -9 172 -14 174 -17", "width": 13, "ms": 300, "gap": 55, "clip": [[159, -55], [180, -55], [170, -24], [171, -18], [170, -12], [163, 6], [138, 6], [145, -20]]}, {"part": "o", "d": "M192 -29 C190 -36 177 -28 172 -14 C167 -2 173 3 183 -4 C191 -11 196 -25 191 -31", "width": 13, "ms": 340, "gap": 60}, {"part": "o \u00b7 exit tail", "d": "M190 -24 Q196 -23 203 -27", "width": 9, "ms": 115, "gap": 0}], "font": "data:font/woff2;base64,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", "guide": false, "license": "Copyright 2011 The Alex Brush Project Authors (https://github.com/googlefonts/alex-brush)\n\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttps://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n"}</script>
+<script>
+'use strict';
+const plan=JSON.parse(document.querySelector('#plan').textContent);
+const button=document.querySelector('button'), svg=document.querySelector('svg');
+const word=svg.querySelector('#word'), mask=svg.querySelector('#ink'), tips=svg.querySelector('#tips');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function add(parent, tag, attrs) {
+  const el=document.createElementNS(svg.namespaceURI,tag);
+  for(const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
+  parent.append(el);
+  return el;
+}
+function grid(x,y,w,h) {
+  const g=add(svg,'g',{'font-size':3.6,fill:'#228caa',stroke:'none'});
+  for(let a=x+10;a<x+w;a+=10) {
+    add(g,'path',{d:`M${a} ${y+10}v${h-10}`,stroke:'#47a6b6','stroke-width':.18});
+    add(g,'text',{x:a,y:y+7}).textContent=a;
+  }
+  for(let b=y+10;b<y+h;b+=10) {
+    add(g,'path',{d:`M${x+10} ${b}h${w-10}`,stroke:'#47a6b6','stroke-width':.18});
+    add(g,'text',{x:x+1,y:b}).textContent=b;
+  }
+  plan.strokes.forEach((s,i)=>{
+    const p=add(g,'path',{d:s.d,stroke:'#e34e32',fill:'none','stroke-width':.8});
+    const start=p.getPointAtLength(0);
+    add(g,'text',{x:start.x,y:start.y-1,fill:'#da411c','font-size':5}).textContent=i+1;
+  });
+}
+// Convert evenly spaced arc samples to uneven time stops. Spend more time at sharp turns.
+function pace(path,length,land,lift) {
+  const n=Math.min(80,Math.max(8,Math.ceil(length/5)));
+  const pts=Array.from({length:n+1},(_,i)=>path.getPointAtLength(i*length/n));
+  const angles=pts.slice(1).map((p,i)=>Math.atan2(p.y-pts[i].y,p.x-pts[i].x));
+  const time=[0];
+  for(let i=0;i<n;i++) {
+    const bend=i ? 1-Math.cos(angles[i]-angles[i-1]) : 0;
+    const pressure=(land ? Math.exp(-i/1.4):0)+(lift ? Math.exp((i-n+1)/1.4):0);
+    time.push(time[i]+1+1.5*bend+pressure);
+  }
+  return 'linear('+time.map((t,i)=>`${i/n} ${100*t/time[n]}%`).join(',')+')';
+}
+function prepare() {
+  let end=0;
+  return plan.strokes.map((s,i)=>{
+    const attrs={d:s.d,pathLength:1};
+    const path=add(mask,'path',{...attrs,'stroke-width':s.width??10,'stroke-dasharray':'1 1.5'});
+    if(s.clip) {
+      const id='region'+i;
+      const clip=add(svg.querySelector('defs'),'clipPath',{id});
+      add(clip,'polygon',{points:s.clip.map(p=>p.join(',')).join(' '),fill:'white'});
+      path.setAttribute('clip-path','url(#'+id+')');
+    }
+    const tip=add(tips,'path',{...attrs,'stroke-dasharray':'0 1.1',opacity:0});
+    const len=path.getTotalLength();
+    if(!len) throw Error('Empty stroke '+(i+1));
+    const gap=s.gap??(i?85:0);
+    const land=i===0||gap>0, lift=i===plan.strokes.length-1||(plan.strokes[i+1].gap??85)>0;
+    const duration=s.ms??Math.round(Math.max(85,len*2.1));
+    const curve=s.ease||pace(path,len,land,lift);
+    const easing=CSS.supports('animation-timing-function',curve)?curve:'ease-in-out';
+    const timing={delay:end+gap,duration,easing};
+    end=timing.delay+duration;
+    return {path,tip,timing,land,lift};
+  });
+}
+async function init() {
+  document.title=word.textContent=plan.text;
+  const replay={en:'Replay handwriting',zh:'重播书写',ru:'Повторить написание'};
+  const lang=plan.lang.split('-')[0].toLowerCase();
+  document.documentElement.lang=plan.lang;
+  button.setAttribute('aria-label',(replay[lang] || replay.en)+' · '+plan.text);
+  word.setAttribute('lang',plan.lang);
+  word.setAttribute('direction',plan.dir);
+  const face=new FontFace('Proof','url('+plan.font+')');
+  document.fonts.add(await face.load());
+  const box=word.getBBox();
+  const x=Math.floor(box.x/10)*10-20,y=Math.floor(box.y/10)*10-20;
+  const w=Math.ceil((box.x+box.width-x)/10)*10+20,h=Math.ceil((box.y+box.height-y)/10)*10+20;
+  svg.setAttribute('viewBox',[x,y,w,h].join(' '));
+  for(const [k,v] of Object.entries({x,y,width:w,height:h})) mask.setAttribute(k,v);
+  if(plan.guide) {grid(x,y,w,h);button.dataset.state='guide';return}
+  const strokes=prepare();
+  // Keep the same text rasterization at rest and during writing.
+  word.setAttribute('mask','url(#ink)');
+  if(location.hash==='#coverage') {
+    button.dataset.state='coverage';
+    return;
+  }
+  const full=add(mask,'rect',{x,y,width:w,height:h,fill:'white',stroke:'none'});
+  let active=[];
+  function finish() {
+    full.style.display='';
+    for(const a of active) a.cancel();
+    active=[];
+    button.dataset.state='idle';
+  }
+  async function play() {
+    if(active.length||reduced.matches) return;
+    button.dataset.state='writing';
+    full.style.display='none';
+    for(const {path,tip,timing,land,lift} of strokes) {
+      active.push(path.animate([
+        {strokeDashoffset:1,opacity:0},{offset:.003,opacity:1},{strokeDashoffset:0,opacity:1}
+      ],{...timing,fill:'both'}));
+      active.push(tip.animate([
+        {strokeDashoffset:0,strokeWidth:land?0:6,opacity:land?0:1},
+        {offset:.15,strokeWidth:6,opacity:1},{offset:.8,strokeWidth:6,opacity:1},
+        {strokeDashoffset:-1,strokeWidth:lift?0:6,opacity:lift?0:1}
+      ],timing));
+    }
+    const run=active;
+    await Promise.allSettled(run.map(a=>a.finished));
+    if(run===active) finish();
+  }
+  button.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch') play()});
+  button.addEventListener('click',play);
+  reduced.addEventListener('change',event=>{ if(event.matches) finish() });
+  finish();
+  button.disabled=false;
+}
+init().catch(error=>{
+  button.dataset.state='error';
+  button.textContent=plan.text;
+  button.title=String(error);
+  console.error(error);
+});
+</script>
+</html>
