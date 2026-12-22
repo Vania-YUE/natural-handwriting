@@ -1,0 +1,174 @@
+<!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 Vania-YUE
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>手写预览</title>
+<style>
+:root{color-scheme:light dark;color:#162d29;background:#faf9f5}
+body{display:grid;place-items:center;min-height:100dvh;margin:0}
+button{display:block;appearance:none;border:0;background:none;padding:0;color:inherit;cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:default;opacity:1}
+button:focus-visible{outline:2px solid #47af94;outline-offset:4px}
+svg{display:block;width:min(92vw,1050px);max-height:82dvh;overflow:visible}
+#word{font:400 100px Proof;fill:currentColor;white-space:pre;text-rendering:geometricPrecision}
+@media(prefers-color-scheme:dark){:root{color:#f0f7f5;background:#121918}}
+</style>
+<button type="button" disabled>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs><mask id="ink" maskUnits="userSpaceOnUse" stroke="white" fill="none" stroke-linecap="round" stroke-linejoin="round"></mask></defs>
+  <text id="word" x="0" y="0"></text>
+  <g id="tips" fill="none" stroke="#32ae92" stroke-linecap="round"></g>
+</svg>
+</button>
+<script type="application/json" id="plan">__PLAN__</script>
+<script>
+'use strict';
+const plan=JSON.parse(document.querySelector('#plan').textContent);
+const button=document.querySelector('button'), svg=document.querySelector('svg');
+const word=svg.querySelector('#word'), mask=svg.querySelector('#ink'), tips=svg.querySelector('#tips');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function add(parent, tag, attrs) {
+  const el=document.createElementNS(svg.namespaceURI,tag);
+  for(const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
+  parent.append(el);
+  return el;
+}
+function grid(x,y,w,h) {
+  const g=add(svg,'g',{'font-size':3.6,fill:'#228caa',stroke:'none'});
+  for(let a=x+10;a<x+w;a+=10) {
+    add(g,'path',{d:`M${a} ${y+10}v${h-10}`,stroke:'#47a6b6','stroke-width':.18});
+    add(g,'text',{x:a,y:y+7}).textContent=a;
+  }
+  for(let b=y+10;b<y+h;b+=10) {
+    add(g,'path',{d:`M${x+10} ${b}h${w-10}`,stroke:'#47a6b6','stroke-width':.18});
+    add(g,'text',{x:x+1,y:b}).textContent=b;
+  }
+  plan.strokes.forEach((s,i)=>{
+    const p=add(g,'path',{d:s.d,stroke:'#e34e32',fill:'none','stroke-width':.8});
+    const start=p.getPointAtLength(0);
+    add(g,'text',{x:start.x,y:start.y-1,fill:'#da411c','font-size':5}).textContent=i+1;
+  });
+}
+// Convert evenly spaced arc samples to uneven time stops. Spend more time at sharp turns.
+function pace(path,length,land,lift) {
+  const n=Math.min(80,Math.max(8,Math.ceil(length/5)));
+  const pts=Array.from({length:n+1},(_,i)=>path.getPointAtLength(i*length/n));
+  const angles=pts.slice(1).map((p,i)=>Math.atan2(p.y-pts[i].y,p.x-pts[i].x));
+  const time=[0];
+  for(let i=0;i<n;i++) {
+    const bend=i ? 1-Math.cos(angles[i]-angles[i-1]) : 0;
+    const pressure=(land ? Math.exp(-i/1.4):0)+(lift ? Math.exp((i-n+1)/1.4):0);
+    time.push(time[i]+1+1.5*bend+pressure);
+  }
+  return 'linear('+time.map((t,i)=>`${i/n} ${100*t/time[n]}%`).join(',')+')';
+}
+function prepare() {
+  let end=0;
+  return plan.strokes.map((s,i)=>{
+    const attrs={d:s.d,pathLength:1};
+    const path=add(mask,'path',{...attrs,'stroke-width':s.width??10,'stroke-dasharray':'1 1.5'});
+    if(s.clip) {
+      const id='region'+i;
+      const clip=add(svg.querySelector('defs'),'clipPath',{id});
+      add(clip,'polygon',{points:s.clip.map(p=>p.join(',')).join(' '),fill:'white'});
+      path.setAttribute('clip-path','url(#'+id+')');
+    }
+    const tip=add(tips,'path',{...attrs,'stroke-dasharray':'0 1.1',opacity:0});
+    const len=path.getTotalLength();
+    if(!len) throw Error('Empty stroke '+(i+1));
+    const gap=s.gap??(i?85:0);
+    const land=i===0||gap>0, lift=i===plan.strokes.length-1||(plan.strokes[i+1].gap??85)>0;
+    const duration=s.ms??Math.round(Math.max(85,len*2.1));
+    const curve=s.ease||pace(path,len,land,lift);
+    const easing=CSS.supports('animation-timing-function',curve)?curve:'ease-in-out';
+    const timing={delay:end+gap,duration,easing};
+    end=timing.delay+duration;
+    return {path,tip,timing,land,lift};
+  });
+}
+async function init() {
+  document.title=word.textContent=plan.text;
+  const replay={en:'Replay handwriting',zh:'重播书写',ru:'Повторить написание'};
+  const lang=plan.lang.split('-')[0].toLowerCase();
+  document.documentElement.lang=plan.lang;
+  button.setAttribute('aria-label',(replay[lang] || replay.en)+' · '+plan.text);
+  word.setAttribute('lang',plan.lang);
+  word.setAttribute('direction',plan.dir);
+  const face=new FontFace('Proof','url('+plan.font+')');
+  document.fonts.add(await face.load());
+  const box=word.getBBox();
+  const x=Math.floor(box.x/10)*10-20,y=Math.floor(box.y/10)*10-20;
+  const w=Math.ceil((box.x+box.width-x)/10)*10+20,h=Math.ceil((box.y+box.height-y)/10)*10+20;
+  svg.setAttribute('viewBox',[x,y,w,h].join(' '));
+  for(const [k,v] of Object.entries({x,y,width:w,height:h})) mask.setAttribute(k,v);
+  if(plan.guide) {grid(x,y,w,h);button.dataset.state='guide';return}
+  const strokes=prepare();
+  // Keep the same text rasterization at rest and during writing.
+  word.setAttribute('mask','url(#ink)');
+  if(location.hash==='#coverage') {
+    button.dataset.state='coverage';
+    return;
+  }
+  const full=add(mask,'rect',{x,y,width:w,height:h,fill:'white',stroke:'none'});
+  let active=[];
+  function finish() {
+    full.style.display='';
+    for(const a of active) a.cancel();
+    active=[];
+    button.dataset.state='idle';
+  }
+  async function play() {
+    if(active.length||reduced.matches) return;
+    button.dataset.state='writing';
+    full.style.display='none';
+    for(const {path,tip,timing,land,lift} of strokes) {
+      active.push(path.animate([
+        {strokeDashoffset:1,opacity:0},{offset:.003,opacity:1},{strokeDashoffset:0,opacity:1}
+      ],{...timing,fill:'both'}));
+      active.push(tip.animate([
+        {strokeDashoffset:0,strokeWidth:land?0:6,opacity:land?0:1},
+        {offset:.15,strokeWidth:6,opacity:1},{offset:.8,strokeWidth:6,opacity:1},
+        {strokeDashoffset:-1,strokeWidth:lift?0:6,opacity:lift?0:1}
+      ],timing));
+    }
+    const run=active;
+    await Promise.allSettled(run.map(a=>a.finished));
+    if(run===active) finish();
+  }
+  button.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch') play()});
+  button.addEventListener('click',play);
+  reduced.addEventListener('change',event=>{ if(event.matches) finish() });
+  finish();
+  button.disabled=false;
+}
+init().catch(error=>{
+  button.dataset.state='error';
+  button.textContent=plan.text;
+  button.title=String(error);
+  console.error(error);
+});
+</script>
+</html>

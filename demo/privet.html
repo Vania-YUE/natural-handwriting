@@ -1,0 +1,174 @@
+<!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 Vania-YUE
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>手写预览</title>
+<style>
+:root{color-scheme:light dark;color:#162d29;background:#faf9f5}
+body{display:grid;place-items:center;min-height:100dvh;margin:0}
+button{display:block;appearance:none;border:0;background:none;padding:0;color:inherit;cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:default;opacity:1}
+button:focus-visible{outline:2px solid #47af94;outline-offset:4px}
+svg{display:block;width:min(92vw,1050px);max-height:82dvh;overflow:visible}
+#word{font:400 100px Proof;fill:currentColor;white-space:pre;text-rendering:geometricPrecision}
+@media(prefers-color-scheme:dark){:root{color:#f0f7f5;background:#121918}}
+</style>
+<button type="button" disabled>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs><mask id="ink" maskUnits="userSpaceOnUse" stroke="white" fill="none" stroke-linecap="round" stroke-linejoin="round"></mask></defs>
+  <text id="word" x="0" y="0"></text>
+  <g id="tips" fill="none" stroke="#32ae92" stroke-linecap="round"></g>
+</svg>
+</button>
+<script type="application/json" id="plan">{"text": "\u041f\u0440\u0438\u0432\u0435\u0442", "lang": "ru", "dir": "ltr", "sources": ["Great Vibes regular, subset for \u041f\u0440\u0438\u0432\u0435\u0442. https://github.com/google/fonts/tree/main/ofl/greatvibes", "Russian cursive reference: https://www.middlebury.edu/institute/sites/default/files/2021-01/Russian-handwriting-and-pronounciation-guide.pdf", "Original decorative pen paths for this typeface. Timing, joins and the final overline are artistic choices."], "strokes": [{"part": "\u041f \u00b7 left stem", "d": "M109 -72 C92 -72 91 -32 72 -10 C47 28 2 18 1 -6 Q0 -28 13 -31", "width": 14, "ms": 450, "gap": 0, "clip": [[-10, -40], [50, -40], [84, -49], [94, -59], [98, -66], [104, -76], [116, -76], [112, -70], [102, -66], [98, -59], [95, -48], [92, -40], [78, 0], [77, 26], [-10, 26]]}, {"part": "\u041f \u00b7 loop and crossbar", "d": "M62 -47 C57 -25 25 -34 34 -55 C48 -85 91 -62 115 -59 Q136 -54 136 -62", "width": 12, "ms": 415, "gap": 90}, {"part": "\u041f \u00b7 right stem", "d": "M122 -52 Q113 -50 103 -17 C93 13 117 4 128 -33", "width": 14, "ms": 260, "gap": 65, "clip": [[85, -62], [137, -62], [130, -26], [124, -15], [120, -6], [114, 5], [85, 8]]}, {"part": "\u0440 \u00b7 descender", "d": "M128 -34 C133 -20 116 9 107 27", "width": 12, "ms": 140, "gap": 0}, {"part": "\u0440 \u00b7 return and bowl", "d": "M107 27 Q142 -57 150 -27 C155 -11 134 5 122 -2", "width": 13, "ms": 285, "gap": 0}, {"part": "\u0438", "d": "M171 -35 C143 12 167 5 179 -16 L187 -35 C162 14 185 4 193 -16", "width": 13, "ms": 295, "gap": 68, "clip": [[146, -42], [199, -42], [193, -14], [190, -8], [190, 4], [146, 5]]}, {"part": "\u0432", "d": "M193 -16 C227 -101 286 -78 205 -35 C234 -39 204 13 194 -2 Q190 -6 193 -16", "width": 11, "ms": 425, "gap": 0}, {"part": "\u0435", "d": "M226 -16 C247 -19 252 -37 239 -34 C223 -30 217 4 236 -1 Q245 -3 252 -16", "width": 14, "ms": 215, "gap": 48, "clip": [[215, -38], [250, -38], [250, -10], [242, 3], [215, 4]]}, {"part": "\u0442", "d": "M261 -33 L243 1 Q283 -54 271 -14 L262 0 C277 -23 296 -43 288 -23 C270 13 291 4 301 -18", "width": 15, "ms": 385, "gap": 44, "clip": [[236, -35], [309, -35], [309, 8], [236, 8]]}, {"part": "\u0442 \u00b7 overline", "d": "M259 -38 C266 -49 288 -33 298 -47", "width": 8, "ms": 135, "gap": 128}], "font": "data:font/woff2;base64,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", "guide": false, "license": "Copyright 2015 The Great Vibes Pro Project Authors (https://github.com/googlefonts/great-vibes)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttps://openfontlicense.org\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded,\nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n"}</script>
+<script>
+'use strict';
+const plan=JSON.parse(document.querySelector('#plan').textContent);
+const button=document.querySelector('button'), svg=document.querySelector('svg');
+const word=svg.querySelector('#word'), mask=svg.querySelector('#ink'), tips=svg.querySelector('#tips');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function add(parent, tag, attrs) {
+  const el=document.createElementNS(svg.namespaceURI,tag);
+  for(const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
+  parent.append(el);
+  return el;
+}
+function grid(x,y,w,h) {
+  const g=add(svg,'g',{'font-size':3.6,fill:'#228caa',stroke:'none'});
+  for(let a=x+10;a<x+w;a+=10) {
+    add(g,'path',{d:`M${a} ${y+10}v${h-10}`,stroke:'#47a6b6','stroke-width':.18});
+    add(g,'text',{x:a,y:y+7}).textContent=a;
+  }
+  for(let b=y+10;b<y+h;b+=10) {
+    add(g,'path',{d:`M${x+10} ${b}h${w-10}`,stroke:'#47a6b6','stroke-width':.18});
+    add(g,'text',{x:x+1,y:b}).textContent=b;
+  }
+  plan.strokes.forEach((s,i)=>{
+    const p=add(g,'path',{d:s.d,stroke:'#e34e32',fill:'none','stroke-width':.8});
+    const start=p.getPointAtLength(0);
+    add(g,'text',{x:start.x,y:start.y-1,fill:'#da411c','font-size':5}).textContent=i+1;
+  });
+}
+// Convert evenly spaced arc samples to uneven time stops. Spend more time at sharp turns.
+function pace(path,length,land,lift) {
+  const n=Math.min(80,Math.max(8,Math.ceil(length/5)));
+  const pts=Array.from({length:n+1},(_,i)=>path.getPointAtLength(i*length/n));
+  const angles=pts.slice(1).map((p,i)=>Math.atan2(p.y-pts[i].y,p.x-pts[i].x));
+  const time=[0];
+  for(let i=0;i<n;i++) {
+    const bend=i ? 1-Math.cos(angles[i]-angles[i-1]) : 0;
+    const pressure=(land ? Math.exp(-i/1.4):0)+(lift ? Math.exp((i-n+1)/1.4):0);
+    time.push(time[i]+1+1.5*bend+pressure);
+  }
+  return 'linear('+time.map((t,i)=>`${i/n} ${100*t/time[n]}%`).join(',')+')';
+}
+function prepare() {
+  let end=0;
+  return plan.strokes.map((s,i)=>{
+    const attrs={d:s.d,pathLength:1};
+    const path=add(mask,'path',{...attrs,'stroke-width':s.width??10,'stroke-dasharray':'1 1.5'});
+    if(s.clip) {
+      const id='region'+i;
+      const clip=add(svg.querySelector('defs'),'clipPath',{id});
+      add(clip,'polygon',{points:s.clip.map(p=>p.join(',')).join(' '),fill:'white'});
+      path.setAttribute('clip-path','url(#'+id+')');
+    }
+    const tip=add(tips,'path',{...attrs,'stroke-dasharray':'0 1.1',opacity:0});
+    const len=path.getTotalLength();
+    if(!len) throw Error('Empty stroke '+(i+1));
+    const gap=s.gap??(i?85:0);
+    const land=i===0||gap>0, lift=i===plan.strokes.length-1||(plan.strokes[i+1].gap??85)>0;
+    const duration=s.ms??Math.round(Math.max(85,len*2.1));
+    const curve=s.ease||pace(path,len,land,lift);
+    const easing=CSS.supports('animation-timing-function',curve)?curve:'ease-in-out';
+    const timing={delay:end+gap,duration,easing};
+    end=timing.delay+duration;
+    return {path,tip,timing,land,lift};
+  });
+}
+async function init() {
+  document.title=word.textContent=plan.text;
+  const replay={en:'Replay handwriting',zh:'重播书写',ru:'Повторить написание'};
+  const lang=plan.lang.split('-')[0].toLowerCase();
+  document.documentElement.lang=plan.lang;
+  button.setAttribute('aria-label',(replay[lang] || replay.en)+' · '+plan.text);
+  word.setAttribute('lang',plan.lang);
+  word.setAttribute('direction',plan.dir);
+  const face=new FontFace('Proof','url('+plan.font+')');
+  document.fonts.add(await face.load());
+  const box=word.getBBox();
+  const x=Math.floor(box.x/10)*10-20,y=Math.floor(box.y/10)*10-20;
+  const w=Math.ceil((box.x+box.width-x)/10)*10+20,h=Math.ceil((box.y+box.height-y)/10)*10+20;
+  svg.setAttribute('viewBox',[x,y,w,h].join(' '));
+  for(const [k,v] of Object.entries({x,y,width:w,height:h})) mask.setAttribute(k,v);
+  if(plan.guide) {grid(x,y,w,h);button.dataset.state='guide';return}
+  const strokes=prepare();
+  // Keep the same text rasterization at rest and during writing.
+  word.setAttribute('mask','url(#ink)');
+  if(location.hash==='#coverage') {
+    button.dataset.state='coverage';
+    return;
+  }
+  const full=add(mask,'rect',{x,y,width:w,height:h,fill:'white',stroke:'none'});
+  let active=[];
+  function finish() {
+    full.style.display='';
+    for(const a of active) a.cancel();
+    active=[];
+    button.dataset.state='idle';
+  }
+  async function play() {
+    if(active.length||reduced.matches) return;
+    button.dataset.state='writing';
+    full.style.display='none';
+    for(const {path,tip,timing,land,lift} of strokes) {
+      active.push(path.animate([
+        {strokeDashoffset:1,opacity:0},{offset:.003,opacity:1},{strokeDashoffset:0,opacity:1}
+      ],{...timing,fill:'both'}));
+      active.push(tip.animate([
+        {strokeDashoffset:0,strokeWidth:land?0:6,opacity:land?0:1},
+        {offset:.15,strokeWidth:6,opacity:1},{offset:.8,strokeWidth:6,opacity:1},
+        {strokeDashoffset:-1,strokeWidth:lift?0:6,opacity:lift?0:1}
+      ],timing));
+    }
+    const run=active;
+    await Promise.allSettled(run.map(a=>a.finished));
+    if(run===active) finish();
+  }
+  button.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch') play()});
+  button.addEventListener('click',play);
+  reduced.addEventListener('change',event=>{ if(event.matches) finish() });
+  finish();
+  button.disabled=false;
+}
+init().catch(error=>{
+  button.dataset.state='error';
+  button.textContent=plan.text;
+  button.title=String(error);
+  console.error(error);
+});
+</script>
+</html>
